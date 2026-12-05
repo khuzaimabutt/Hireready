@@ -6,6 +6,9 @@ const PROTECTED = ["/dashboard", "/builder", "/preview", "/settings", "/admin"];
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
 
+  // The demo workspace needs no account and no database.
+  if (req.nextUrl.pathname === "/demo") return res;
+
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return res;
 
   const supabase = createServerClient(

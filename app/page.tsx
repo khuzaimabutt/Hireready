@@ -74,7 +74,7 @@ function Hero() {
               Build my resume
               <Arrow />
             </Link>
-            <a href="#how" className="btn-ghost !px-6 !py-3 text-[15px]">See how it works</a>
+            <Link href="/demo" className="btn-ghost !px-6 !py-3 text-[15px]">Try it with no account</Link>
           </div>
           <p className="mt-5 text-sm text-ink-500">Free plan includes one resume. No card needed.</p>
           <p className="mt-4 flex max-w-lg items-start gap-2 rounded-lg border border-line bg-white/70 px-3.5 py-2.5 text-[13px] leading-snug text-ink-600">

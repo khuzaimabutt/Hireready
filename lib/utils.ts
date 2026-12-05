@@ -13,7 +13,7 @@ export function scoreColor(score: number): string {
   return "text-rust bg-rust-50 border-rust-200";
 }
 
-export const BACKEND_WAKING_MESSAGE = "The demo database is waking up, please try again shortly.";
+export const BACKEND_WAKING_MESSAGE = "Sign-in is unavailable right now. The demo workspace works without an account.";
 
 /** True when an auth error looks like the backend could not be reached, not a bad credential. */
 export function isBackendUnreachable(e: unknown): boolean {

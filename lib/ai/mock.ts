@@ -184,6 +184,41 @@ export async function mockGenerate(
   return { headline, sections };
 }
 
+// Public demo rewrite: change only a weak opening. It never adds teamwork, impact or
+// numbers the writer did not claim.
+const PAST: Record<string, string> = {
+  make: "Made", build: "Built", write: "Wrote", fix: "Fixed", ship: "Shipped", design: "Designed",
+  test: "Tested", improve: "Improved", create: "Created", launch: "Launched", move: "Moved",
+  migrate: "Migrated", reduce: "Reduced", add: "Added", set: "Set", run: "Ran", lead: "Led",
+};
+
+function demoRewrite(cleaned: string): { variants: string[]; recommended: string } {
+  const cap = (v: string) => v.replace(/^./, (c) => c.toUpperCase());
+  let body = cleaned.replace(/^i\s+/i, "");
+  const helped = body.match(/^helped\s+(?:to\s+)?(\w+)\s+(.*)$/i);
+  if (helped && PAST[helped[1].toLowerCase()]) {
+    body = `${PAST[helped[1].toLowerCase()]} ${helped[2]}`;
+  } else {
+    const weak = /^(?:worked on|was responsible for|responsible for|was involved in|involved in|assisted (?:with|in)|helped with|in charge of)\s+/i;
+    if (weak.test(body)) {
+      const rest = body.replace(weak, "");
+      const gerund = rest.match(/^(\w+?)ing\b\s*(.*)$/i);
+      if (gerund) {
+        const stem = gerund[1].toLowerCase();
+        const past = PAST[stem] ?? PAST[`${stem}e`] ?? PAST[stem.replace(/(.)\1$/, "$1")];
+        body = past ? `${past} ${gerund[2]}` : rest;
+      } else {
+        body = `Delivered ${rest}`;
+      }
+    }
+  }
+  body = cap(body.replace(/\s+/g, " ").trim());
+  const slot = /\d/.test(body) ? "" : ", [add your real number]";
+  const main = `${body}${slot}.`;
+  const alt = /\d/.test(body) ? `${body}.` : `${body}, resulting in [add the real result].`;
+  return { variants: main === alt ? [main] : [main, alt], recommended: main };
+}
+
 // Per-bullet rewriter, rewrites a single bullet in 3 styles, picks the best one
 export async function mockRewriteBullet(
   original: string,
@@ -195,6 +230,7 @@ export async function mockRewriteBullet(
 
   const verbs = ACTION_VERBS[type];
   const cleaned = original.trim().replace(/^[-•\s]+/, "").replace(/\.$/, "");
+  if (context?.placeholderMetrics) return demoRewrite(cleaned);
   const lower = cleaned.toLowerCase();
   const stripLeadingVerb = (s: string) => s.replace(/^\w+\s+/, "");
 

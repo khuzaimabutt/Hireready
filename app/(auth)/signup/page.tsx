@@ -94,6 +94,7 @@ function SignupInner() {
 
             <div className="mt-6">
               <OAuthButtons next="/dashboard" />
+            <a href="/demo" className="mt-3 block text-center text-sm font-semibold text-brand hover:underline">Open the demo workspace, no account needed</a>
             </div>
 
             <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-widest text-ink-500">
