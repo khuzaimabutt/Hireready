@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Logo from "@/components/logo";
 import AtsScoreRing from "@/components/ats-score-ring";
+import BulletDemo from "@/components/bullet-demo";
+import { SAMPLE, scoreLabel } from "@/lib/sample";
 
 export default function LandingPage() {
   return (
@@ -11,7 +13,7 @@ export default function LandingPage() {
       <Nav />
       <main id="main">
         <Hero />
-        <Facts />
+        <SampleReport />
         <Stages />
         <RewriteDemo />
         <HowItWorks />
@@ -75,6 +77,10 @@ function Hero() {
             <a href="#how" className="btn-ghost !px-6 !py-3 text-[15px]">See how it works</a>
           </div>
           <p className="mt-5 text-sm text-ink-500">Free plan includes one resume. No card needed.</p>
+          <p className="mt-4 flex max-w-lg items-start gap-2 rounded-lg border border-line bg-white/70 px-3.5 py-2.5 text-[13px] leading-snug text-ink-600">
+            <span className="mt-0.5 shrink-0 rounded bg-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Demo</span>
+            Portfolio demo. Resume wording comes from a built-in mock engine and checkout is simulated, so no real AI model or payment is used.
+          </p>
         </div>
 
         <ProductShot />
@@ -84,63 +90,65 @@ function Hero() {
 }
 
 function ProductShot() {
+  const open = SAMPLE.tips.filter((t) => t.fix).slice(0, 2);
   return (
-    <div className="fade-in-delay-2 relative mx-auto w-full max-w-[520px]" aria-label="Example resume preview with ATS score" role="img">
-      {/* back sheet */}
-      <div className="absolute inset-x-6 -bottom-3 top-6 rotate-[2.5deg] rounded-xl border border-line bg-paper-50 shadow-lift" aria-hidden="true" />
-      {/* resume sheet */}
-      <div className="relative rounded-xl border border-line bg-white p-7 shadow-sheet sm:p-9" aria-hidden="true">
-        <div className="flex items-end justify-between gap-4 border-b border-ink pb-4">
-          <div>
-            <div className="wipe font-display text-2xl font-semibold leading-none" style={D(200)}>Alex Morgan</div>
-            <div className="wipe mt-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-500" style={D(450)}>Software Engineer</div>
-          </div>
-          <div className="text-right text-[11px] leading-5 text-ink-500">
-            <div className="wipe" style={D(600)}>Portfolio link</div>
-            <div className="wipe" style={D(700)}>City, Country</div>
-          </div>
-        </div>
-        <SheetHeading d={850}>Summary</SheetHeading>
-        <p className="wipe text-[12px] leading-relaxed text-ink-700" style={D(1000)}>
-          Engineer with 4 years building production web platforms. Turns loose requirements into reliable, well-tested systems.
-        </p>
-        <SheetHeading d={1350}>Experience</SheetHeading>
-        <div className="wipe flex items-baseline justify-between text-[12px]" style={D(1500)}>
-          <span className="font-semibold">Senior Engineer, Example Co.</span>
-          <span className="text-ink-500">2021 to now</span>
-        </div>
-        <ul className="mt-1.5 space-y-1 text-[12px] leading-relaxed text-ink-700">
-          <li className="wipe flex gap-2" style={D(1750)}><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink" />Led the move to containers, raising uptime to 99.9%.</li>
-          <li className="wipe -mx-1 flex gap-2 rounded bg-brand-50 px-1" style={{ ...D(2050), ["--wipe-bg" as string]: "#E8F3F0" }}><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-brand" />Cut API latency 42% across five services.</li>
-        </ul>
-        <SheetHeading d={2350}>Skills</SheetHeading>
-        <div className="flex flex-wrap gap-1.5 text-[11px]">
-          {["TypeScript", "React", "Next.js", "PostgreSQL", "AWS"].map((s, i) => (
-            <span key={s} className="pop-in rounded border border-line px-2 py-0.5 text-ink-700" style={D(2500 + i * 90)}>{s}</span>
-          ))}
-        </div>
-      </div>
-
-      {/* ATS panel */}
-      <div className="pop-in absolute -right-3 -bottom-8 hidden w-48 rounded-xl border border-line bg-white p-4 shadow-lift sm:block sm:-right-8" style={D(2900)} aria-hidden="true">
-        <div className="flex items-center gap-3">
-          <AtsScoreRing score={94} size={48} stroke={5} caption={false} delay={3000} />
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-500">ATS score</div>
-            <div className="text-sm font-semibold text-brand">Strong</div>
-          </div>
-        </div>
-        <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-[11px] text-ink-600">
-          <li className="flex items-center gap-2"><Tick /> Quantified impact</li>
-          <li className="flex items-center gap-2"><Tick /> Standard headings</li>
-          <li className="flex items-center gap-2"><Tick muted /> Add 2 role keywords</li>
-        </ul>
-      </div>
-
-      {/* rewrite chip */}
-      <div className="pop-in absolute -right-2 -top-5 hidden rounded-lg bg-ink px-3.5 py-2.5 text-[11px] text-white shadow-lift sm:block sm:-right-6" style={D(2250)} aria-hidden="true">
+    <div className="fade-in-delay-2 mx-auto flex w-full max-w-[580px] flex-col gap-4" aria-label="Example resume preview with ATS score" role="img">
+      {/* rewrite toast: sits above the sheet, never on its corner */}
+      <div className="pop-in self-end rounded-lg bg-ink px-4 py-3 text-[13px] text-white shadow-lift" style={D(2250)} aria-hidden="true">
         <div className="font-semibold text-brand-100">Bullet rewritten</div>
-        <div className="text-white/75">&ldquo;Worked on APIs&rdquo; to measurable result</div>
+        <div className="text-white/75">&ldquo;Worked on APIs&rdquo; to a measurable result</div>
+      </div>
+
+      <div className="relative">
+        {/* back sheet */}
+        <div className="absolute inset-x-6 -bottom-3 top-6 rotate-[2.5deg] rounded-xl border border-line bg-paper-50 shadow-lift" aria-hidden="true" />
+        {/* resume sheet */}
+        <div className="relative rounded-xl border border-line bg-white p-6 shadow-sheet sm:p-9" aria-hidden="true">
+          <div className="flex items-end justify-between gap-4 border-b border-ink pb-4">
+            <div>
+              <div className="wipe font-display text-3xl font-semibold leading-none" style={D(200)}>Alex Morgan</div>
+              <div className="wipe mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink-500" style={D(450)}>Software Engineer</div>
+            </div>
+            <div className="text-right text-xs leading-5 text-ink-500">
+              <div className="wipe" style={D(600)}>Sample resume</div>
+              <div className="wipe" style={D(700)}>City, Country</div>
+            </div>
+          </div>
+          <SheetHeading d={850}>Summary</SheetHeading>
+          <p className="wipe text-[14px] leading-relaxed text-ink-700" style={D(1000)}>
+            Software engineer building production web platforms. Turns loose requirements into reliable, well-tested systems.
+          </p>
+          <SheetHeading d={1350}>Experience</SheetHeading>
+          <div className="wipe flex flex-wrap items-baseline justify-between gap-x-3 text-[14px]" style={D(1500)}>
+            <span className="font-semibold">Software Engineer, Example Co.</span>
+            <span className="text-ink-500">2021 to now</span>
+          </div>
+          <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-ink-700">
+            <li className="wipe flex gap-2.5" style={D(1750)}><span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />Led the move to containers, raising uptime to 99.9%.</li>
+            <li className="wipe -mx-1.5 flex gap-2.5 rounded bg-brand-50 px-1.5" style={{ ...D(2050), ["--wipe-bg" as string]: "#E8F3F0" }}><span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />Cut API latency 42% across five services.</li>
+          </ul>
+          <SheetHeading d={2350}>Skills</SheetHeading>
+          <div className="flex flex-wrap gap-2 text-[13px]">
+            {["TypeScript", "React", "Next.js", "PostgreSQL", "AWS"].map((s, i) => (
+              <span key={s} className="pop-in rounded border border-line px-2.5 py-1 text-ink-700" style={D(2500 + i * 90)}>{s}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ATS panel: below the sheet, in flow */}
+      <div className="pop-in w-full rounded-xl border border-line bg-white p-5 shadow-lift sm:max-w-[340px] sm:self-end" style={D(2900)} aria-hidden="true">
+        <div className="flex items-center gap-4">
+          <AtsScoreRing score={SAMPLE.score} size={64} stroke={6} caption={false} delay={3000} />
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-500">ATS score, sample</div>
+            <div className="text-base font-semibold text-brand">{scoreLabel(SAMPLE.score)}</div>
+          </div>
+        </div>
+        <ul className="mt-4 space-y-2 border-t border-line pt-3 text-[13px] text-ink-600">
+          <li className="flex items-center gap-2"><Tick /> Quantified impact</li>
+          {open.map((t) => <li key={t.text} className="flex items-center gap-2"><Tick muted /> {t.fix}</li>)}
+        </ul>
       </div>
     </div>
   );
@@ -153,26 +161,44 @@ function SheetHeading({ children, d = 0 }: { children: React.ReactNode; d?: numb
   return <div className="wipe mb-1.5 mt-5 w-fit text-[10px] font-bold uppercase tracking-[0.2em] text-ink" style={D(d)}>{children}</div>;
 }
 
-/* -------------------------------------------- Facts (no social proof) */
+/* ------------------------------------------------ Sample score report */
 
-function Facts() {
-  const facts = [
-    { k: "3", v: "career-stage layouts", d: "Fresher, intermediate and professional" },
-    { k: "0 to 100", v: "ATS score", d: "With tips sorted by severity" },
-    { k: "3", v: "export formats", d: "PDF, editable DOCX, plain TXT" },
-    { k: "1", v: "free resume", d: "Upgrade only if you need more" },
-  ];
+function SampleReport() {
+  const tips = SAMPLE.tips;
+  const tone = { critical: "bg-rust", warning: "bg-gold", suggestion: "bg-brand" } as const;
   return (
-    <section aria-label="Product facts" className="border-y border-line bg-white">
-      <dl className="mx-auto grid max-w-6xl grid-cols-2 divide-line px-4 sm:px-6 md:grid-cols-4 md:divide-x">
-        {facts.map((f) => (
-          <div key={f.v} className="px-2 py-7 md:px-8">
-            <dt className="text-sm font-semibold text-ink">{f.v}</dt>
-            <dd className="mt-0.5 font-display text-3xl font-medium text-ink">{f.k}</dd>
-            <dd className="mt-1 text-[13px] text-ink-500">{f.d}</dd>
+    <section aria-label="Sample score report" className="border-y border-line bg-white">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:py-20">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">What you get</div>
+          <h2 className="mt-3 font-display text-3xl font-medium leading-tight md:text-4xl">A score, and the fixes that move it.</h2>
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-600">
+            Every resume is scored out of 100 with a short list of fixes, most important first. The report on the right is a sample on a made-up resume, scored by the same demo engine the app uses.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-line bg-paper p-6 shadow-sheet sm:p-8">
+          <div className="flex items-center justify-between gap-3">
+            <span className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Sample report</span>
+            <span className="text-xs text-ink-500">Made-up resume, not a real person</span>
           </div>
-        ))}
-      </dl>
+          <div className="mt-6 flex items-center gap-6">
+            <AtsScoreRing score={SAMPLE.score} size={104} stroke={9} delay={200} />
+            <div>
+              <div className="font-display text-2xl font-medium">{scoreLabel(SAMPLE.score)}</div>
+              <div className="mt-1 text-sm text-ink-600">ATS score out of 100</div>
+            </div>
+          </div>
+          <h3 className="mt-7 text-xs font-semibold uppercase tracking-[0.16em] text-ink-500">Top fixes</h3>
+          <ul className="mt-3 space-y-2.5">
+            {tips.map((t) => (
+              <li key={t.text} className="flex gap-3 rounded-lg border border-line bg-white p-3.5 text-[14px]">
+                <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${tone[t.severity]}`} aria-hidden="true" />
+                <span><span className="font-semibold text-ink">{t.text}</span>{t.fix && <span className="block text-ink-600">{t.fix}</span>}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }
@@ -232,33 +258,9 @@ function RewriteDemo() {
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/70">
               Every bullet can be rewritten in one click: a strong verb up front, scope and result made explicit. You keep the final say on every word.
             </p>
-            <p className="mt-6 text-xs text-white/60">Illustrative example. Numbers come from what you enter.</p>
+            <p className="mt-6 text-xs text-white/60">Try it on the right, no account needed. Add your own real numbers where marked.</p>
           </div>
-
-          <div className="space-y-3">
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-6">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/60">What you wrote</div>
-              <p className="mt-3 text-[15px] leading-relaxed text-white/75 line-through decoration-white/30">
-                Worked on the website redesign. Helped users find what they needed.
-              </p>
-            </div>
-            <div className="rounded-xl bg-paper p-6 text-ink shadow-sheet">
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">Rewritten</div>
-                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-800">ATS 92 / 100</span>
-              </div>
-              <p className="mt-3 font-display text-xl leading-snug">
-                <mark className="bg-brand-100/70 px-0.5 text-ink">Led</mark> the redesign of the customer website,{" "}
-                <mark className="bg-gold-50 px-0.5 text-ink">raising task completion 42%</mark> for{" "}
-                <mark className="bg-gold-50 px-0.5 text-ink">10K+ daily users</mark>.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4 text-xs text-ink-600">
-                <span className="chip"><Tick /> Action verb</span>
-                <span className="chip"><Tick /> Quantified result</span>
-                <span className="chip"><Tick /> Role keywords</span>
-              </div>
-            </div>
-          </div>
+          <BulletDemo />
         </div>
       </div>
     </section>

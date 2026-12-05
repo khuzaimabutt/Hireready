@@ -12,3 +12,15 @@ export function scoreColor(score: number): string {
   if (score >= 60) return "text-gold-700 bg-gold-50 border-gold/40";
   return "text-rust bg-rust-50 border-rust-200";
 }
+
+export const BACKEND_WAKING_MESSAGE = "The demo database is waking up, please try again shortly.";
+
+/** True when an auth error looks like the backend could not be reached, not a bad credential. */
+export function isBackendUnreachable(e: unknown): boolean {
+  const err = e as { message?: string; name?: string; status?: number } | null;
+  if (!err) return false;
+  const msg = String(err.message ?? "");
+  if (typeof err.status === "number" && (err.status === 0 || err.status >= 500)) return true;
+  if (/RetryableFetch|FetchError/i.test(String(err.name ?? ""))) return true;
+  return /failed to fetch|fetch failed|networkerror|network request|load failed|timed? ?out|unavailable|bad gateway|gateway|ENOTFOUND|ECONN|upstream|paused|unexpected token|<html|<!doctype/i.test(msg);
+}

@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import type { UserType } from "@/lib/types";
+import { BACKEND_WAKING_MESSAGE, isBackendUnreachable } from "@/lib/utils";
 import OAuthButtons from "@/components/oauth-buttons";
 import PasswordStrength, { passwordScore } from "@/components/password-strength";
 
@@ -36,6 +37,7 @@ function SignupInner() {
   const [showPwd, setShowPwd] = useState(false);
   const [userType, setUserType] = useState<UserType>(initialType);
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   function onContinue(e: React.FormEvent) {
     e.preventDefault();
@@ -62,7 +64,9 @@ function SignupInner() {
       toast.success("Account created!");
       router.push("/dashboard");
     } catch (e: any) {
-      toast.error(e?.message ?? "Signup failed");
+      const down = isBackendUnreachable(e);
+      setNotice(down ? BACKEND_WAKING_MESSAGE : null);
+      toast.error(down ? BACKEND_WAKING_MESSAGE : (e?.message ?? "Signup failed"));
       setStep(1);
     } finally {
       setLoading(false);
@@ -98,7 +102,10 @@ function SignupInner() {
               <div className="h-px flex-1 bg-line" />
             </div>
 
-            <form onSubmit={onContinue} className="space-y-4">
+            {notice && (
+          <div role="alert" className="mb-4 rounded-lg border border-gold/40 bg-gold-50 px-3.5 py-3 text-sm text-ink-700">{notice}</div>
+        )}
+        <form onSubmit={onContinue} className="space-y-4">
               <Field label="Full name">
                 <input className="input text-ink" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
               </Field>

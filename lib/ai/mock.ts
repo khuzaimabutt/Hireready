@@ -17,9 +17,11 @@ function sentence(parts: (string | undefined | false | null)[]): string {
   return parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 }
 
-function quantify(text: string, seed: number): string {
+function quantify(text: string, seed: number, placeholder = false): string {
   // Add fake metrics if none present, to look impressive.
   if (/\d/.test(text)) return text;
+  // Public demo: never invent a number, leave a slot for the user's real one.
+  if (placeholder) return `${text}, [add your real number]`;
   const metrics = [
     "improving efficiency by 35%",
     "reducing turnaround time by 40%",
@@ -186,7 +188,7 @@ export async function mockGenerate(
 export async function mockRewriteBullet(
   original: string,
   type: UserType,
-  context?: { targetRole?: string; jobTitle?: string }
+  context?: { targetRole?: string; jobTitle?: string; placeholderMetrics?: boolean }
 ): Promise<{ variants: string[]; recommended: string }> {
   // simulate latency
   await new Promise((r) => setTimeout(r, 700 + Math.floor(Math.random() * 600)));
@@ -197,9 +199,10 @@ export async function mockRewriteBullet(
   const stripLeadingVerb = (s: string) => s.replace(/^\w+\s+/, "");
 
   const seed = original.length;
-  const v1 = quantify(`${pick(verbs, seed)} ${stripLeadingVerb(cleaned).replace(/^[a-z]/, (c) => c.toUpperCase())}`, seed);
-  const v2 = quantify(`${pick(verbs, seed + 1)} ${stripLeadingVerb(cleaned)} to drive measurable business impact`, seed + 3);
-  const v3 = quantify(`${pick(verbs, seed + 2)} ${stripLeadingVerb(cleaned)}, partnering cross-functionally to ship on time`, seed + 5);
+  const ph = !!context?.placeholderMetrics;
+  const v1 = quantify(`${pick(verbs, seed)} ${stripLeadingVerb(cleaned).replace(/^[a-z]/, (c) => c.toUpperCase())}`, seed, ph);
+  const v2 = quantify(`${pick(verbs, seed + 1)} ${stripLeadingVerb(cleaned)} to drive measurable business impact`, seed + 3, ph);
+  const v3 = quantify(`${pick(verbs, seed + 2)} ${stripLeadingVerb(cleaned)}, partnering cross-functionally to ship on time`, seed + 5, ph);
 
   const variants = [v1, v2, v3].map((s) => s.replace(/\s+/g, " ").replace(/^./, (c) => c.toUpperCase()));
   const recommended = variants.reduce((a, b) => (a.length > b.length && a.length < 160 ? a : b));

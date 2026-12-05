@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { BACKEND_WAKING_MESSAGE, isBackendUnreachable } from "@/lib/utils";
 import OAuthButtons from "@/components/oauth-buttons";
 
 export default function LoginPage() {
@@ -23,6 +24,7 @@ function LoginInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [showPwd, setShowPwd] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
@@ -36,7 +38,9 @@ function LoginInner() {
       router.push(next);
       router.refresh();
     } catch (e: any) {
-      toast.error(e?.message ?? "Login failed");
+      const down = isBackendUnreachable(e);
+      setNotice(down ? BACKEND_WAKING_MESSAGE : null);
+      toast.error(down ? BACKEND_WAKING_MESSAGE : (e?.message ?? "Login failed"));
     } finally {
       setLoading(false);
     }
@@ -59,6 +63,9 @@ function LoginInner() {
           <div className="h-px flex-1 bg-line" />
         </div>
 
+        {notice && (
+          <div role="alert" className="mb-4 rounded-lg border border-gold/40 bg-gold-50 px-3.5 py-3 text-sm text-ink-700">{notice}</div>
+        )}
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label className="label">Email</label>

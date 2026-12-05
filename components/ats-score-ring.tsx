@@ -22,15 +22,19 @@ export default function AtsScoreRing({
 }) {
   const target = Math.max(0, Math.min(100, Math.round(score)));
   const [shown, setShown] = useState(0);
+  // The number stays hidden until the count starts, so the ring never rests on a bare "0".
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setShown(target);
+      setReady(true);
       return;
     }
     const dur = 1100;
     let raf = 0;
     const timer = window.setTimeout(() => {
+      setReady(true);
       const start = performance.now();
       const tick = (t: number) => {
         const p = Math.min(1, (t - start) / dur);
@@ -77,7 +81,7 @@ export default function AtsScoreRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
-        <div className={`font-display ${numSize} font-semibold leading-none tabular-nums ${tone}`}>{shown}</div>
+        <div className={`font-display ${numSize} font-semibold leading-none tabular-nums transition-opacity duration-200 ${ready ? "opacity-100" : "opacity-0"} ${tone}`}>{shown}</div>
         {caption && <div className="mt-1 text-[10px] uppercase tracking-widest text-ink-500">/ 100</div>}
       </div>
     </div>
