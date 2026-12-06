@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * ATS score ring. The stroke draws from empty to the value with a CSS keyframe
@@ -13,19 +13,34 @@ export default function AtsScoreRing({
   stroke = 10,
   caption = true,
   delay = 120,
+  onView = false,
 }: {
   score: number;
   size?: number;
   stroke?: number;
   caption?: boolean;
   delay?: number;
+  /** Start the draw and the count when the ring scrolls into view instead of on mount. */
+  onView?: boolean;
 }) {
   const target = Math.max(0, Math.min(100, Math.round(score)));
   const [shown, setShown] = useState(0);
   // The number stays hidden until the count starts, so the ring never rests on a bare "0".
   const [ready, setReady] = useState(false);
+  const [seen, setSeen] = useState(!onView);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (seen) return;
+    const el = box.current;
+    if (!el || !("IntersectionObserver" in window)) { setSeen(true); return; }
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setSeen(true); io.disconnect(); } }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+
+  useEffect(() => {
+    if (!seen) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setShown(target);
       setReady(true);
@@ -47,7 +62,7 @@ export default function AtsScoreRing({
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
     };
-  }, [target, delay]);
+  }, [target, delay, seen]);
 
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -59,6 +74,7 @@ export default function AtsScoreRing({
 
   return (
     <div
+      ref={box}
       className="relative inline-block"
       style={{ width: size, height: size }}
       role="img"
@@ -67,7 +83,7 @@ export default function AtsScoreRing({
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E8E2D4" strokeWidth={stroke} />
         <circle
-          className="ring-draw"
+          className={seen ? "ring-draw" : ""}
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -76,7 +92,7 @@ export default function AtsScoreRing({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={to}
+          strokeDashoffset={seen ? to : c}
           style={{ ["--c" as string]: c, ["--to" as string]: to, ["--d" as string]: `${delay}ms` }}
         />
       </svg>

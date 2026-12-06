@@ -147,18 +147,35 @@ export default function DemoWorkspace() {
     </label>
   );
 
+  const tone = ats.score >= 80 ? "text-brand" : ats.score >= 60 ? "text-gold-700" : "text-rust";
+  const verdict = ats.score >= 80 ? "Strong" : ats.score >= 60 ? "Good, a few fixes left" : "Needs work";
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="print:hidden">
-        <a href="/" className="text-sm text-brand hover:underline">Back to the home page</a>
-        <h1 className="mt-3 font-display text-4xl sm:text-5xl">Demo workspace</h1>
-        <p className="mt-2 max-w-2xl text-ink-600">
+        <a href="/" className="text-sm font-medium text-brand hover:underline">Back to the home page</a>
+        <h1 className="mt-3 font-display text-5xl leading-[1.02] sm:text-6xl">Demo workspace</h1>
+        <p className="mt-3 max-w-2xl text-lg text-ink-700">
           No account needed. Edit the sample resume and watch the score change. Your edits stay in this browser. Rewrites come from a built-in mock engine, not a live AI model.
         </p>
+        <ol className="mt-6 flex flex-wrap gap-2 text-sm font-semibold" aria-label="Steps">
+          {["Edit", "Score", "Export"].map((t, i) => (
+            <li key={t} className="flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-ink-700">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-800 text-[11px] text-white">{i + 1}</span>{t}
+            </li>
+          ))}
+        </ol>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] print:mt-0 print:block">
-        <div className="space-y-4 print:hidden">
+      {/* Phones: the score stays pinned while you edit */}
+      <div className="sticky top-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur lg:hidden print:hidden" aria-live="polite">
+        <span className="text-sm font-semibold text-ink-700">ATS score</span>
+        <span className="flex items-baseline gap-2"><span className={`font-display text-2xl font-semibold tabular-nums ${tone}`}>{ats.score}</span><span className="text-xs text-ink-500">/ 100, {verdict}</span></span>
+      </div>
+
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 print:mt-0 print:block">
+        <div className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-paper sm:p-6 print:hidden">
+          <h2 className="font-display text-2xl font-medium"><span className="mr-2 text-brand">1</span>Edit your resume</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {field("Full name", "name")}
             {field("Target role", "role")}
@@ -177,7 +194,7 @@ export default function DemoWorkspace() {
           {bullets.length > 0 && (
             <ul className="space-y-2">
               {bullets.map((b, i) => (
-                <li key={`${i}-${b}`} className="rounded-lg border border-line bg-white p-3 text-sm">
+                <li key={`${i}-${b}`} className="rounded-lg border border-line bg-paper-50 p-3 text-sm">
                   <div className="flex items-start justify-between gap-3">
                     <span className="min-w-0 break-words">{b}</span>
                     <button type="button" onClick={() => rewrite(i)} disabled={busy !== null} className="shrink-0 font-semibold text-brand hover:underline disabled:opacity-50">
@@ -201,26 +218,31 @@ export default function DemoWorkspace() {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-start print:hidden">
-            <AtsScoreRing key={ats.score} score={ats.score} size={104} delay={0} />
-            <ul className="min-w-0 space-y-1.5 text-sm text-ink-700">
-              {ats.tips.length === 0 && <li>No fixes suggested.</li>}
-              {ats.tips.slice(0, 4).map((t) => (
-                <li key={t.text}>{t.fix || t.text}</li>
+          <div className="space-y-3 lg:sticky lg:top-4 lg:z-10 print:hidden">
+            <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-lift sm:flex-row sm:items-start">
+              <AtsScoreRing key={ats.score} score={ats.score} size={104} delay={0} />
+              <div className="min-w-0">
+                <h2 className="font-display text-2xl font-medium"><span className="mr-2 text-brand">2</span>Your score: <span className={tone}>{verdict}</span></h2>
+                <ul className="mt-2 space-y-1.5 text-sm text-ink-700">
+                  {ats.tips.length === 0 && <li>No fixes suggested.</li>}
+                  {ats.tips.slice(0, 3).map((t) => (
+                    <li key={t.text}>{t.fix || t.text}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white p-3">
+              <span className="px-1 text-sm font-semibold"><span className="mr-1.5 text-brand">3</span>Export</span>
+              {TEMPLATES.map((t) => (
+                <button key={t.id} type="button" aria-pressed={d.template === t.id} onClick={() => setD((v) => ({ ...v, template: t.id }))}
+                  className={`rounded-lg border px-3 py-1.5 text-sm ${d.template === t.id ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-700"}`}>
+                  {t.name}
+                </button>
               ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            {TEMPLATES.map((t) => (
-              <button key={t.id} type="button" aria-pressed={d.template === t.id} onClick={() => setD((v) => ({ ...v, template: t.id }))}
-                className={`rounded-lg border px-3 py-1.5 text-sm ${d.template === t.id ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-700"}`}>
-                {t.name}
-              </button>
-            ))}
-            <span className="flex-1" />
-            <button type="button" onClick={() => window.print()} className="btn-primary">Save as PDF</button>
-            <button type="button" onClick={download} className="rounded-lg border border-ink px-3 py-2 text-sm font-semibold">Download text</button>
+              <span className="flex-1" />
+              <button type="button" onClick={() => window.print()} className="btn-primary">Save as PDF</button>
+              <button type="button" onClick={download} className="rounded-lg border border-ink px-3 py-2 text-sm font-semibold">Download text</button>
+            </div>
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-sm print:overflow-visible print:border-0 print:shadow-none">
